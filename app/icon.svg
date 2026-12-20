@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Browser tab icon. Same shape as components/logo.tsx, with thicker lines so it stays readable at 16px. -->
+  <rect width="64" height="64" rx="14" fill="#0c0a09"/>
+  <g transform="translate(6 13.8) scale(1.3)">
+    <g fill="none" stroke="#e7e5e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="16,5 13,2 5,2 2,5 2,11 5,14 13,14 16,17 16,23 13,26 5,26 2,23"/>
+      <polyline points="38,5 35,2 27,2 24,5 24,23 27,26 35,26 38,23 38,15 31,15"/>
+    </g>
+    <circle cx="16" cy="5" r="2.6" fill="#fb923c"/>
+    <circle cx="2" cy="23" r="2.6" fill="#fb923c"/>
+    <circle cx="9" cy="14" r="2.6" fill="#fbbf24"/>
+    <circle cx="38" cy="5" r="2.6" fill="#fb923c"/>
+    <circle cx="31" cy="15" r="2.6" fill="#fb923c"/>
+  </g>
+</svg>
