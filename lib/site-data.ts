@@ -46,21 +46,16 @@ export const about = {
   ],
 };
 
-export type ExperienceGroup = {
-  title: string;
-  period?: string;
-  summary?: string;
-  highlights: string[];
-  // Shown behind a "Show more" toggle so the timeline stays easy to scan.
-  more?: string[];
-};
-
+// Kept short on purpose: visitors skim. The full details live in the plan
+// files and go into the project case study pages (phase 2).
 export type Job = {
   role: string;
   org: string;
   location: string;
   period: string;
-  groups: ExperienceGroup[];
+  summary: string;
+  // A few results with numbers, shown as small chips.
+  highlights: string[];
 };
 
 export const jobs: Job[] = [
@@ -69,34 +64,9 @@ export const jobs: Job[] = [
     org: "Boeing",
     location: "Bangalore",
     period: "Sept 2024 – Present",
-    groups: [
-      {
-        title: "AI Verification Harness in Kiro IDE",
-        period: "Sept 2026 – Present",
-        summary:
-          "A team-built AI harness (about 11 contributors) that generates DO-178C DAL B verification artifacts for Boeing's Flight Management System software: test cases, Python test procedures, and validation reports against Boeing work instructions. It runs as agent workflows in Kiro IDE, backed by Python MCP servers that connect the agent to CI, source control, requirements, design documents and Simulink models.",
-        highlights: [
-          "Second-largest code contributor on the team: 50 commits across three releases.",
-          "Designed and shipped 5 new MCP tools and reworked a sixth, giving the agent access to CI build details, pull request diffs, design document search, Simulink model-to-test tracing and source-file ownership.",
-          "Cut unrelated requirements in the agent's context by 94%, from 72 (of 131 pulled in) to 4, by fixing how requirement sections were scoped. Before/after replay tests showed every other output stayed the same.",
-          "Fixed CI tool responses that overflowed the agent's 30k-character limit by adding selectable detail sections, credential redaction and fail-safe fallbacks. Test runs now link automatically to the exact software build they ran against, which used to be a manual step.",
-        ],
-        more: [
-          "Automated Simulink model-to-test tracing and source-file-to-team ownership lookups, replacing manual steps in code coverage triage.",
-          "Hardened installation: token validation on entry, atomic credential writes, and config updates that keep user settings, with backups. Root-caused a Windows 24H2 setup failure by comparing affected and unaffected machines.",
-          "Prototyping a multi-agent design (scoped sub-agents, model-tier selection, bounded retries) to lower AI cost and run time.",
-        ],
-      },
-      {
-        title: "Other work at Boeing",
-        highlights: [
-          "Automated the conversion of Excel-based test cases into structured Markdown documentation for the avionics software development process.",
-          "Used OpenAI LLMs to automate parts of the Flight Management Software CI/CD pipeline, generating high- and low-level requirements, C++ code, test procedures and test cases from system requirements. Also built a tool that extracts system requirements from industry documents.",
-          "Built a RAG chatbot that answers questions over aerospace domain documents, for new and experienced engineers.",
-          "Built a custom LangChain chat model and embedding model around Boeing's internal LLM APIs, so engineering teams could use them with LangChain.",
-        ],
-      },
-    ],
+    summary:
+      "Core developer on FlowAI, a RAG workbench for aerospace standards. Now part of an 11-person team building an AI harness that writes test cases from requirements.",
+    highlights: ["2nd-largest contributor (50 commits)", "5 MCP tools shipped", "94% less irrelevant context"],
   },
 ];
 

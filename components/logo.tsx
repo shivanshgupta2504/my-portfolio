@@ -1,61 +1,30 @@
-// The SG network monogram: the letters S and G drawn as lines, with orange
-// nodes where a network would have them. The 3D hero (phase 4) will reuse
-// logoShape so both versions match. app/icon.svg copies these coordinates by
-// hand, so update it too if the shape changes.
+// The SG logo: a geometric S and G (built from circle arcs) on a dark rounded
+// square, with a light S and an orange G. The letter paths are exported so the
+// 3D hero (phase 4) can trace the same shapes. app/icon.svg copies these
+// values by hand, so update it too if the shape changes.
 
-type Point = [x: number, y: number];
-
-const S: Point[] = [
-  [16, 5], [13, 2], [5, 2], [2, 5], [2, 11], [5, 14],
-  [13, 14], [16, 17], [16, 23], [13, 26], [5, 26], [2, 23],
-];
-
-const G: Point[] = [
-  [38, 5], [35, 2], [27, 2], [24, 5], [24, 23], [27, 26],
-  [35, 26], [38, 23], [38, 15], [31, 15],
-];
-
-export const logoShape = {
-  viewBox: "-1 0 42 28",
-  strokeWidth: 2,
-  nodeRadius: 2.3,
-  letters: [S, G],
-  // Letter ends and the middle of the S. The amber middle node is where the
-  // 3D version's pulses will start.
-  nodes: [
-    { at: [16, 5] as Point },
-    { at: [2, 23] as Point },
-    { at: [9, 14] as Point, highlight: true },
-    { at: [38, 5] as Point },
-    { at: [31, 15] as Point },
-  ],
+// Letters in a 52.5 x 28 unit box. S: two stacked arcs, the bottom one a
+// little larger, as in real type. G: a circle open at the top right, with a bar.
+export const logoLetters = {
+  s: "M12.82 2.77 A6.5 6.5 0 1 0 7.5 13 A7.5 7.5 0 1 1 1.36 24.8",
+  g: "M48.4 4.1 A14 14 0 1 0 52.5 14 L40.5 14",
 };
-
-const toPoints = (points: Point[]) => points.map((p) => p.join(",")).join(" ");
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox={logoShape.viewBox} className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="62" height="62" rx="15" strokeWidth={2} className="fill-surface stroke-line" />
+      {/* Scales the letters to fit the square and centers them. */}
       <g
+        transform="translate(11.5 21.1) scale(0.78)"
         fill="none"
-        className="stroke-foreground"
-        strokeWidth={logoShape.strokeWidth}
+        strokeWidth={6.5}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {logoShape.letters.map((letter) => (
-          <polyline key={toPoints(letter)} points={toPoints(letter)} />
-        ))}
+        <path d={logoLetters.s} className="stroke-foreground" />
+        <path d={logoLetters.g} className="stroke-accent" />
       </g>
-      {logoShape.nodes.map(({ at, highlight }) => (
-        <circle
-          key={at.join(",")}
-          cx={at[0]}
-          cy={at[1]}
-          r={logoShape.nodeRadius}
-          className={highlight ? "fill-highlight" : "fill-accent"}
-        />
-      ))}
     </svg>
   );
 }
