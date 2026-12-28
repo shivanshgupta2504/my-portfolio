@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, type check and build
+    name: Content, lint, type check and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,6 +36,8 @@ jobs:
         # Installs the exact versions in package-lock.json.
         run: npm ci
 
+      - name: Check project content
+        run: npm run check:content
       - name: Lint
         run: npm run lint
 

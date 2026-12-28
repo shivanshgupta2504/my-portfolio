@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* Site colors. Change a value here to restyle the whole site.
    Each one becomes a Tailwind class, e.g. --color-accent -> bg-accent, text-accent. */
@@ -26,6 +27,20 @@ html {
 ::selection {
   background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
   color: var(--color-foreground);
+}
+
+/* Intentional project-card fallback until a screenshot or GIF is supplied. */
+.project-placeholder {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(
+      circle at 72% 28%,
+      color-mix(in oklab, var(--color-accent) 18%, transparent),
+      transparent 28%
+    ),
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: auto, 1.5rem 1.5rem, 1.5rem 1.5rem;
 }
 
 :focus-visible {

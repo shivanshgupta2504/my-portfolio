@@ -1,0 +1,37 @@
+---
+title: "Visualizing Gradient Descent"
+summary: "Interactive Streamlit app comparing four optimizers on one- and two-dimensional functions"
+tags: [Python, Streamlit, Matplotlib, Pillow]
+repo: "https://github.com/shivanshgupta2504/Maths-Projects/tree/main/Visualizing_Gradient_Descent"
+work: false
+order: 4
+---
+
+## Overview
+
+This Streamlit app makes optimization behavior visible. It plots each update made by gradient descent and shows how the loss changes, so a learner can see convergence, overshooting and instability instead of treating them as abstract formulas.
+
+## One- and two-dimensional modes
+
+The one-dimensional mode includes convex, non-convex, flat and unstable functions such as `x²`, `sin(x)`, `|x|` and `eˣ`.
+
+The two-dimensional mode adds functions such as `x² + y²`, `x² - y²` and `x·sin(y)`. It displays the optimization path on both a three-dimensional surface and a contour plot.
+
+## Optimizer comparison
+
+The app implements four optimizers:
+
+- Vanilla gradient descent
+- Momentum
+- RMSprop
+- Adam
+
+Each optimizer exposes its relevant hyperparameters. Changing the learning rate, starting point or optimizer updates the function plot and loss graph, making the effect of each choice easy to compare.
+
+## Animation and interface
+
+Matplotlib's animation tools and Pillow produce animated descent paths for both modes. Synchronized controls use Streamlit session state, and the optimizer logic lives in a separate class-based engine so the interface and mathematics stay independent.
+
+## What it demonstrates
+
+The visualizations cover learning-rate stability, local and global minima, saddle points, non-convex behavior and the different ways adaptive optimizers update their paths.

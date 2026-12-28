@@ -1,0 +1,28 @@
+---
+title: "Image Steganography App"
+summary: "Desktop app that hides and retrieves text inside images using least-significant-bit steganography"
+tags: [Python, Tkinter, NumPy, Pillow]
+repo: "https://github.com/shivanshgupta2504/Image-Steganography-App"
+work: false
+order: 5
+---
+
+## Overview
+
+This desktop application hides a text message inside an image and retrieves it later. It uses least-significant-bit steganography, changing the lowest bit of each color channel without creating a visible difference in the picture.
+
+## Encoding and decoding
+
+During encoding, the application converts the message to bits, clears the lowest bits in the image array and writes the message into them. A dedicated end marker tells the decoder where the message stops.
+
+During decoding, it reads those bits in order until it finds the marker, then converts the recovered data back to text.
+
+## Interface
+
+The Tkinter and ttkbootstrap interface separates hiding and revealing into clear tabs. A user can type a message or import a text file, choose an image and save the result as PNG. Revealed messages can also be exported to a text file.
+
+## Safety checks
+
+The app checks whether an image already contains a hidden message before overwriting it. It includes a character limit, handles images without an end marker and saves encoded output as PNG because lossy JPEG compression can destroy the hidden bits.
+
+NumPy handles the pixel operations, while Pillow reads and writes the image files.

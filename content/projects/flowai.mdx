@@ -1,0 +1,37 @@
+---
+title: "FlowAI"
+summary: "Agentic RAG workbench for querying aerospace standards and drafting software lifecycle artifacts"
+tags: [Python, LangGraph, ChromaDB, FastAPI, React]
+work: true
+order: 2
+---
+
+## Overview
+
+FlowAI helps Flight Management System engineering teams work with long aerospace standards. It combines a retrieval-augmented chatbot with agent workflows that draft requirements, test procedures and test cases from system requirements.
+
+## My role
+
+I worked across the Python backend and prompt pipeline, then became the primary developer of the web-based agentic chatbot from its first commit through its feature-complete release.
+
+## Retrieval architecture
+
+The system pairs exact document lookup with semantic search. Exact lookup retrieves known pages, sections and rows, while a vector database finds related passages. This gives the model both the requested passage and the surrounding context without inventing document structure.
+
+An evaluator agent can follow references from one requirement to another. Loop detection and context limits stop circular references from growing without bound.
+
+## Improving how questions are handled
+
+I separated understanding a question from deciding how to answer it. The first stage produces a structured description of the user's intent. The rest of the workflow uses that signal to choose retrieval, uploaded-file analysis or both.
+
+I also fixed document-name matching for compound and abbreviated names, including a fuzzy-matching method that could not reliably match a short mention against a longer filename.
+
+## Production work
+
+I made authentication consistent across the pipeline so each session uses the correct credentials and model choice. I also fixed error and token-usage persistence, removed orphaned files during knowledge-base cleanup and stopped development reloads from initializing the AI pipeline twice.
+
+The application uses a FastAPI backend, a React frontend and Docker packaging, with cross-platform testing.
+
+## Outcome
+
+FlowAI gives engineers a conversational way to find information in standards that can run to hundreds of pages, while keeping retrieved evidence visible and traceable. Its agent workflows reduce the manual work involved in drafting software lifecycle artifacts.

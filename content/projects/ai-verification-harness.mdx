@@ -1,0 +1,31 @@
+---
+title: "AI Verification Harness"
+summary: "Agent workflows in Kiro IDE that generate DO-178C test cases and test procedures from aerospace requirements"
+tags: [Python, MCP, Kiro IDE, DO-178C]
+work: true
+order: 1
+---
+
+## Overview
+
+An 11-person team is building an AI harness that generates DO-178C DAL B verification artifacts for Flight Management System software. Agent workflows in Kiro IDE write test cases, Python test procedures and validation reports from engineering requirements.
+
+Python MCP servers connect the agents to the tools and documents needed for the job while keeping each step traceable.
+
+## My role
+
+I am the team's second-largest code contributor, with 50 commits across three releases. I designed and shipped five MCP tools and reworked a sixth, covering CI build details, pull request changes, design-document search, Simulink model-to-test tracing and source-file ownership.
+
+## Reducing irrelevant context
+
+One requirement lookup was sending 72 of 131 objects to the agent when only four were relevant. I corrected how sections were scoped, reducing irrelevant context by 94%. Before-and-after replay tests confirmed that the smaller result did not lose required data.
+
+## Making tool output usable
+
+Some CI responses exceeded the agent's 30,000-character input limit. I added selectable detail sections, credential redaction and safe fallbacks so the agent receives the information it asks for without exposing secrets or overflowing its context.
+
+I also linked test runs automatically to the exact software build they used, replacing a manual step.
+
+## Reliability and current work
+
+I hardened installation with early token validation, atomic credential writes and configuration updates that preserve a user's existing settings and create backups. I am now prototyping scoped sub-agents, model-tier selection and bounded retries to reduce cost and run time without weakening validation.
