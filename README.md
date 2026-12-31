@@ -2,7 +2,7 @@
 
 Source code for my personal site: projects, case studies and blog posts.
 
-Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4 and React Three Fiber.
 
 ## Run it locally
 

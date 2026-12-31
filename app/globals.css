@@ -72,8 +72,7 @@ figure[data-rehype-pretty-code-figure] [data-line] {
   outline-offset: 3px;
 }
 
-/* Soft orange light behind the hero text. The 3D network replaces part of
-   this in phase 4. */
+/* Soft orange light behind the hero and its 3D SG network. */
 .hero-glow {
   background:
     radial-gradient(

@@ -1,6 +1,6 @@
 // The SG logo: a geometric S and G (built from circle arcs) on a dark rounded
 // square, with a light S and an orange G. The letter paths are exported so the
-// 3D hero (phase 4) can trace the same shapes. app/icon.svg copies these
+// 3D hero can trace the exact same shapes. app/icon.svg copies these
 // values by hand, so update it too if the shape changes.
 
 // Letters in a 52.5 x 28 unit box. S: two stacked arcs, the bottom one a
