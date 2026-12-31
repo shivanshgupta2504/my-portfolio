@@ -1,0 +1,156 @@
+---
+title: "Mastering NumPy’s Axis Logic: The Ultimate Guide to Understanding axis=0 vs axis=1"
+date: 2025-06-14
+summary: "Two mental models for understanding axis in NumPy and pandas, from two-dimensional reductions to operations on three-dimensional arrays."
+tags: [NumPy, pandas, Python]
+notify: none
+canonical: "https://medium.com/@shivanshgupta2057/mastering-numpys-axis-logic-the-ultimate-guide-to-understanding-axis-0-vs-axis-1-689f7d45c607"
+coverImage: numpy-axis-logic.png
+coverAlt: "Illustration of a three-dimensional NumPy array as a cube"
+coverWidth: 1024
+coverHeight: 1024
+---
+
+## 🧠 Summary
+
+One of the most common sources of confusion for beginners in NumPy and pandas is the `axis` parameter. Whether you’re trying to sum across rows, drop columns or concatenate arrays, understanding **how and why the axis parameter behaves differently** in different contexts is crucial.
+
+In this article, I break down the **two interpretations** of axis in NumPy and pandas — **“collapse or operate across”** versus **“direct reference”** — and guide you through clear examples, including **3D arrays**, to make the concept stick.
+
+## 📚 Table of Contents
+
+1. Why Axis Is Confusing
+2. Two Ways to Understand Axis
+3. Working with 3D Arrays
+4. Final Summary and Takeaway
+
+## 🧠 Why Axis Is Confusing
+
+Let’s say you’re working with a 2D array, or matrix, with shape `(x, y)`.
+
+- `x` = number of rows → `axis=0`
+- `y` = number of columns → `axis=1`
+
+When you use `np.sum(axis=0)`, you’re summing down the rows, which gives a result per column. `np.sum(axis=1)` means summing across columns, which gives a result per row. This can seem counter-intuitive, especially when the axis behaves differently in pandas methods such as `drop()` or `concat()`.
+
+## 🔄 Two Ways to Understand Axis
+
+### 🧮 1. Aggregation and Reduction Functions: the Collapse Rule
+
+Functions such as `sum`, `mean`, `min` and `max` operate by collapsing the specified axis:
+
+- `axis=0`: collapse rows → the operation is column-wise
+- `axis=1`: collapse columns → the operation is row-wise
+
+```python
+np.sum(array, axis=0)  # One value per column
+np.sum(array, axis=1)  # One value per row
+```
+
+**Rule of thumb:**
+
+> You collapse the axis you’re operating along. The result keeps the other axes.
+
+### 🛠️ 2. Manipulation and Selection Functions: the Direct Reference Rule
+
+This includes functions such as:
+
+- `drop()`
+- `concat()`
+- `fillna()`
+- `dropna()`
+- `sort_values()`
+- `add_prefix()`
+
+Here, the axis means:
+
+- `axis=0`: targeting rows
+- `axis=1`: targeting columns
+
+For example:
+
+```python
+df.drop([0, 1], axis=0)          # Drops rows 0 and 1
+df.drop(["A", "B"], axis=1)      # Drops columns A and B
+```
+
+**Rule of thumb:**
+
+> You target the axis you want to modify or refer to.
+
+## 🧪 Working with 3D Arrays
+
+Let’s explore a more advanced example with a 3D array:
+
+```python
+import numpy as np
+
+np.random.seed(42)
+sales_data = np.random.randint(40, 100, size=48).reshape(3, 4, 4)
+```
+
+This array has shape `(3, 4, 4)`:
+
+- 3 weeks
+- 4 shops
+- 4 items
+
+### ✅ Total Revenue Across All Weeks, Stores and Items
+
+```python
+np.sum(sales_data)
+
+# Or:
+np.sum(sales_data, axis=(0, 1, 2))
+```
+
+### ✅ Revenue per Store and Item
+
+Collapse weeks with `axis=0`:
+
+```python
+np.sum(sales_data, axis=0)
+# Shape: (4, 4)
+```
+
+### ✅ Revenue per Week and Item
+
+Collapse shops with `axis=1`:
+
+```python
+np.sum(sales_data, axis=1)
+# Shape: (3, 4)
+```
+
+### ✅ Revenue per Week and Store
+
+Collapse items with `axis=2`:
+
+```python
+np.sum(sales_data, axis=2)
+# Shape: (3, 4)
+```
+
+This shows how the axis parameter behaves in multidimensional arrays. Each axis represents a logical dimension such as week, shop or item, and you collapse one to operate across it.
+
+## ✅ Final Summary and Takeaway
+
+For aggregation functions such as `sum`, `mean` and `max`:
+
+- `axis=0`: collapse rows → operate column-wise, giving one result per column
+- `axis=1`: collapse columns → operate row-wise, giving one result per row
+
+For manipulation functions such as `drop` and `concat`:
+
+- `axis=0`: refers to rows or index labels
+- `axis=1`: refers to columns or column labels
+
+**Key insight:** think of axis with two mental models — one for aggregation and one for manipulation.
+
+Once you internalize this, operations in NumPy and pandas will feel much more intuitive.
+
+## 🖋️ Closing Notes
+
+This guide is for every developer who’s been puzzled by NumPy’s axis logic at least once, which is most of us. By switching your mental model based on the function type, you’ll avoid confusion and gain confidence in using Python for data manipulation.
+
+[Download the accompanying Python notebook](https://drive.google.com/file/d/1Kkh-aRrs4HR__L6Nr0DHr9-Yi2JW0zyQ/view?usp=sharing).

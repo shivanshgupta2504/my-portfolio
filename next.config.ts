@@ -3,9 +3,10 @@ import type { NextConfig } from "next";
 
 const withMDX = createMDX({
   options: {
-    // Frontmatter is read and validated by lib/projects.ts. These plugins
-    // make the same files valid MDX and add table support.
+    // Frontmatter is validated by the content readers. These plugins make
+    // project and blog files valid MDX, add tables and highlight code at build time.
     remarkPlugins: ["remark-frontmatter", "remark-gfm"],
+    rehypePlugins: [["rehype-pretty-code", { theme: "github-dark-dimmed" }]],
   },
 });
 

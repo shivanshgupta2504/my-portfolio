@@ -1,0 +1,448 @@
+---
+title: "From API Docs to LangChain: Building Your Own Chat Model Wrapper"
+date: 2026-01-26
+summary: "How to turn a chat-completion REST API into a LangChain-compatible model with streaming, tools, structured output and token counting."
+tags: [LangChain, LLM APIs, Python]
+notify: none
+canonical: "https://medium.com/@shivanshgupta2057/from-api-docs-to-langchain-building-your-own-chat-model-wrapper-35088cf11dfa"
+coverImage: langchain-chat-model-wrapper.png
+coverAlt: "Diagram showing API documentation being adapted into a LangChain BaseChatModel wrapper"
+coverWidth: 1024
+coverHeight: 1536
+---
+
+Most LangChain tutorials teach you **how to use** chat models. Very few explain **how to build one**.
+
+But in real-world projects, you’ll often face this situation:
+
+- You are given **official REST API documentation** for a chat-based LLM
+- The API works perfectly when called directly
+- But there is **no LangChain integration**
+
+Without a wrapper, you miss out on:
+
+- Agents
+- Streaming
+- Tool calling
+- Structured outputs
+- LangGraph workflows
+
+This article shows how to **translate API documentation into a LangChain-compatible chat model**, step by step.
+
+No provider names. No real endpoints. Only reusable understanding.
+
+## 1. LangChain Is a Contract Layer (Not an API Client)
+
+LangChain does **not** know how to call your model’s API.
+
+Instead, it defines **contracts** that your model must satisfy.
+
+High-level flow:
+
+```text
+┌────────────────────┐
+│ User / Agent / App │
+└─────────┬──────────┘
+          ↓
+┌────────────────────┐
+│   LangChain Core   │
+│ (invoke, agent,    │
+│  graph, stream)    │
+└─────────┬──────────┘
+          ↓
+┌────────────────────┐
+│  BaseChatModel     │  ← abstract contract
+└─────────┬──────────┘
+          ↓
+┌────────────────────┐
+│ Your Chat Wrapper  │  ← you write this
+└─────────┬──────────┘
+          ↓
+┌────────────────────┐
+│   LLM REST API     │
+└────────────────────┘
+```
+
+Your wrapper’s job is to **bridge LangChain’s expectations with API documentation**.
+
+## 2. The Example API Documentation (What We’re Wrapping)
+
+Before writing any LangChain code, let’s look at a **simplified Chat Completion API**. This documentation will be our reference for the rest of the article.
+
+### 2.1 Chat Completion Endpoint
+
+```http
+POST /v1/chat/completions
+```
+
+### 2.2 Request Body
+
+```json
+{
+  "model": "string",
+  "messages": [
+    {
+      "role": "system | user | assistant | tool",
+      "content": "string"
+    }
+  ],
+  "temperature": 0.7,
+  "max_tokens": 512,
+  "stream": false,
+  "tools": [],
+  "tool_choice": "auto | none | required"
+}
+```
+
+**Important fields**
+
+- `model` → model identifier
+- `messages` → conversation history
+- `temperature` → randomness control
+- `max_tokens` → output length limit
+- `stream` → enable streaming
+- `tools` → tool definitions
+- `tool_choice` → how tools are used
+
+### 2.3 Non-Streaming Response
+
+```json
+{
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "Hello! How can I help you?"
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}
+```
+
+### 2.4 Streaming Response (Chunked)
+
+Each line is sent as a separate JSON object:
+
+```json
+{ "delta": "Hel" }
+{ "delta": "lo" }
+{ "delta": "!" }
+```
+
+### 2.5 Tool Call Response
+
+```json
+{
+  "choices": [
+    {
+      "message": {
+        "tool_calls": [
+          {
+            "name": "get_weather",
+            "arguments": "{\"city\": \"Paris\"}"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+### 2.6 Token Counting Endpoint
+
+```http
+POST /v1/tokens/count
+```
+
+```json
+{
+  "messages": []
+}
+```
+
+Response:
+
+```json
+{
+  "token_count": 123
+}
+```
+
+### Why this documentation matters
+
+This API already supports:
+
+- Chat completions
+- Streaming
+- Tool calling
+- Structured data
+- Token counting
+
+LangChain doesn’t need new features. It needs an **adapter**.
+
+That adapter is your `BaseChatModel` implementation.
+
+## 3. Understanding `BaseChatModel`
+
+`BaseChatModel` is LangChain’s **formal contract** for chat models.
+
+It defines internal methods that LangChain calls automatically.
+
+| Method                           | Maps to API feature           |
+| -------------------------------- | ----------------------------- |
+| `_generate()`                    | Non-streaming chat completion |
+| `_agenerate()`                   | Async chat completion         |
+| `_stream()`                      | Streaming responses           |
+| `bind_tools()`                   | Tool definitions              |
+| `get_num_tokens_from_messages()` | Token counter                 |
+| `_identifying_params`            | Model identity                |
+| `_llm_type`                      | Logging and tracing           |
+
+Each method we write is **directly derived from the API documentation above**.
+
+## 4. `_generate()` — Mapping Chat Completion to LangChain
+
+### When `_generate()` is used
+
+Whenever LangChain needs a full response:
+
+```python
+llm.invoke()
+chain.invoke()
+agent.run()
+```
+
+Internal flow:
+
+```text
+invoke()
+   ↓
+_generate()
+```
+
+### `_generate()` implementation
+
+```python
+def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+    payload = {
+        "model": self.model,
+        "messages": self._convert_messages(messages),
+        "temperature": self.temperature,
+        "max_tokens": self.max_tokens,
+        "stream": False,
+    }
+
+    response = requests.post(
+        "https://api.example.com/v1/chat/completions",
+        headers={"Authorization": f"Bearer {self.api_key}"},
+        json=payload,
+    )
+    data = response.json()
+    content = data["choices"][0]["message"]["content"]
+
+    return ChatResult(
+        generations=[
+            ChatGeneration(
+                message=AIMessage(content=content)
+            )
+        ]
+    )
+```
+
+This directly maps to the **non-streaming response** defined in the documentation.
+
+## 5. `_agenerate()` — Async Variant
+
+```python
+async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs):
+    payload = {
+        "model": self.model,
+        "messages": self._convert_messages(messages),
+    }
+
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            "https://api.example.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {self.api_key}"},
+            json=payload,
+        )
+
+    data = response.json()
+    content = data["choices"][0]["message"]["content"]
+
+    return ChatResult(
+        generations=[
+            ChatGeneration(
+                message=AIMessage(content=content)
+            )
+        ]
+    )
+```
+
+Same API. Same response format. Different execution model.
+
+## 6. `_stream()` — Mapping Streaming Docs to LangChain
+
+```python
+def _stream(self, messages, stop=None, run_manager=None, **kwargs):
+    payload = {
+        "model": self.model,
+        "messages": self._convert_messages(messages),
+        "stream": True,
+    }
+
+    response = requests.post(
+        "https://api.example.com/v1/chat/completions",
+        headers={"Authorization": f"Bearer {self.api_key}"},
+        json=payload,
+        stream=True,
+    )
+
+    for line in response.iter_lines():
+        if not line:
+            continue
+
+        data = json.loads(line)
+        delta = data["delta"]
+
+        yield ChatGenerationChunk(
+            message=AIMessageChunk(content=delta)
+        )
+
+        if run_manager:
+            run_manager.on_llm_new_token(delta)
+```
+
+This implementation follows the **streaming response format** exactly.
+
+## 7. Message Conversion
+
+LangChain uses rich message objects. APIs expect JSON.
+
+```python
+def _convert_messages(self, messages):
+    api_messages = []
+
+    for msg in messages:
+        if isinstance(msg, HumanMessage):
+            role = "user"
+        elif isinstance(msg, AIMessage):
+            role = "assistant"
+        elif isinstance(msg, SystemMessage):
+            role = "system"
+        else:
+            continue
+
+        api_messages.append({
+            "role": role,
+            "content": msg.content
+        })
+
+    return api_messages
+```
+
+This function is critical. Most integration bugs live here.
+
+## 8. Tool Calling — `bind_tools()` and Response Parsing
+
+### Binding tools
+
+```python
+def bind_tools(self, tools, tool_choice="auto"):
+    model = self.model_copy(deep=True)
+    model._bound_tools = tools
+    model._tool_choice = tool_choice
+    return model
+```
+
+### Parsing tool calls
+
+```python
+def _process_response(self, data):
+    message = data["choices"][0]["message"]
+
+    if "tool_calls" in message:
+        return AIMessage(
+            content="",
+            tool_calls=[
+                ToolCall(
+                    name=call["name"],
+                    args=json.loads(call["arguments"])
+                )
+                for call in message["tool_calls"]
+            ]
+        )
+
+    return AIMessage(content=message["content"])
+```
+
+This matches the documented **tool call response**.
+
+## 9. Structured Outputs via Schemas
+
+Structured outputs are built on top of tool calling.
+
+```python
+def with_structured_output(self, schema):
+    tool = convert_schema_to_tool(schema)
+
+    return (
+        self.bind_tools([tool], tool_choice="required")
+        | SchemaParser(schema)
+    )
+```
+
+This guarantees predictable, validated outputs.
+
+## 10. Model Identity and Metadata
+
+```python
+@property
+def _identifying_params(self):
+    return {
+        "model": self.model,
+        "temperature": self.temperature,
+    }
+
+@property
+def _llm_type(self):
+    return "custom-chat-model"
+```
+
+These properties are used for caching, logging and tracing.
+
+## 11. Token Counting
+
+```python
+def get_num_tokens_from_messages(self, messages):
+    response = requests.post(
+        "https://api.example.com/v1/tokens/count",
+        json={"messages": self._convert_messages(messages)}
+    )
+    return response.json()["token_count"]
+```
+
+Token counts power:
+
+- Context trimming
+- Cost estimation
+- Agent planning
+
+## 12. Common Mistakes
+
+- Returning raw strings instead of `ChatResult`
+- Mutating the model inside `bind_tools`
+- Ignoring async support
+- Returning incorrect streaming chunks
+- Flattening structured message content
+
+## Final Takeaway
+
+LangChain is not magic.
+
+It is a **clean abstraction layer**.
+
+If you can read API documentation, you can build a LangChain chat model.
+
+> Understanding the contract is what turns any LLM API into a first-class LangChain citizen.

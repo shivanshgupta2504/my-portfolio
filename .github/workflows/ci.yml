@@ -1,4 +1,4 @@
-# Runs lint, the type check and a production build on every push to main
+# Runs content validation, lint, the type check and a production build on every push to main
 # and on every pull request. Results show in the repo's Actions tab.
 name: CI
 
@@ -36,7 +36,7 @@ jobs:
         # Installs the exact versions in package-lock.json.
         run: npm ci
 
-      - name: Check project content
+      - name: Check content
         run: npm run check:content
       - name: Lint
         run: npm run lint
